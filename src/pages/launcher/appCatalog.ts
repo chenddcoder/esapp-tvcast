@@ -55,7 +55,8 @@ interface VisibleApp {
 const VISIBLE_APPS: Record<string, VisibleApp> = {
   'es.com.messageboard.tv': { name: '留言板', category: '工具', glyph: '留', c1: '#E75F3C', c2: '#BC3C1B', icon: iconMessageboard },
   'es.com.filecast.tv': { name: '文件投屏', category: '工具', glyph: '投', c1: '#4A7168', c2: '#2F534C', icon: iconFilecast },
-  'es.com.nes.tv': { name: 'NES 模拟器', category: '游戏', glyph: 'N', c1: '#D84036', c2: '#A92B23', icon: iconNes },
+  // 2026-11-29：NES 已迁到 cn.chenddcoder.nes（新仓发布），旧 es.com.nes.tv 停在 1.0.22 不再更新
+  'cn.chenddcoder.nes': { name: 'NES 模拟器', category: '游戏', glyph: 'N', c1: '#D84036', c2: '#A92B23', icon: iconNes },
 }
 
 /**

@@ -3,15 +3,15 @@
   "ready": "客厅投屏中心",
   "steps": [
     {
-      "name": "首页应用磁贴来自接口（卡带机 = 刚发的 es.com.nes.tv）",
-      "expect": ["卡带机", "游戏中心", "天气"],
+      "name": "首页应用磁贴来自接口（NES 模拟器 = 刚发的 cn.chenddcoder.nes）",
+      "expect": ["NES 模拟器", "游戏中心", "天气"],
       "shot": "L01-home"
     },
     {
       "name": "全部应用页（分类 chips + 网格同一份数据）",
       "keys": ["down", "down"],
       "wait": 800,
-      "expect": ["卡带机"],
+      "expect": ["NES 模拟器"],
       "shot": "L02-apps"
     }
   ],
