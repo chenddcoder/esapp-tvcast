@@ -59,7 +59,7 @@ export const ICON_BASE = 'https://www.chenddcoder.cn/upload'
 
 /** 导航轨目的地 */
 export interface NavItem {
-  key: 'home' | 'apps' | 'games' | 'cast' | 'settings'
+  key: 'home' | 'apps' | 'cast' | 'settings'
   label: string
   glyph: string
   /** 未选中态图标（muted 色，见 proto/gen-nav-icons.cjs） */
@@ -88,13 +88,8 @@ export const NAV_ITEMS: NavItem[] = [
     icon: `${ICON_BASE}/nav-apps.svg`,
     iconOn: `${ICON_BASE}/nav-apps.svg`,
   },
-  {
-    key: 'games',
-    label: '游戏',
-    glyph: '游',
-    icon: `${ICON_BASE}/nav-game.svg`,
-    iconOn: `${ICON_BASE}/nav-game.svg`,
-  },
+  // 「游戏」导航项已移除（陈兄 2026-11-21：启动器只保留小程序首页那三个应用，
+  // 游戏中心 tab 会带出其他游戏，和「只显示三个」冲突）。
   // 「投屏」导航项已移除（2026-09-13 陈兄：DMR 接收端无法自选内容，该 tab 点开只有
   // 一句提示 toast，没有实际功能）；投屏入口保留在首页 hero 的「开始投屏」CTA。
   {

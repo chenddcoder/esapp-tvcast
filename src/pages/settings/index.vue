@@ -1,6 +1,6 @@
 <template>
   <div class="settings-root" :focusable="false" ref="rootRef">
-    <!-- 设置页沿用同一导航轨（设计稿 05 屏），点「首页/应用/游戏」回到 launcher 对应视图 -->
+    <!-- 设置页沿用同一导航轨（设计稿 05 屏），点「首页/应用」回到 launcher 对应视图 -->
     <nav-rail active="settings" :status="dlnaReady ? '等待投屏' : '启动中'" :ready="dlnaReady" @nav="onNav" />
 
     <div class="content" :focusable="false">
@@ -397,7 +397,7 @@ export default defineComponent({
 
     /** 导航轨：设置页保持当前页，其余目的地带 view 参数回 launcher */
     const onNav = (key: string) => {
-      if (key === 'home' || key === 'apps' || key === 'games') {
+      if (key === 'home' || key === 'apps') {
         router.push({ name: 'home', params: { view: key } })
       }
     }

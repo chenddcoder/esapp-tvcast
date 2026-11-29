@@ -1,5 +1,5 @@
 <template>
-  <!-- 页面壳：左侧导航轨 + 内容区（首页 / 全部应用 / 游戏中心，视图切换不走路由）。
+  <!-- 页面壳：左侧导航轨 + 内容区（首页 / 全部应用，视图切换不走路由）。
        为什么用 v-if 视图切换而不是新增路由页：es3-router 3.x 在 web-renderer 下
        push 后 RouterView 不切换（页面实例机制未在 web 端实现，见 casting 页注释），
        真机/桌面双端一致的成本最低；同时导航切换零页面开销。
@@ -24,9 +24,7 @@
       @open="onOpenApp"
       @nav="onNav"
     />
-    <apps-view v-else-if="view === 'apps'" @open="onOpenApp" @search="onSearch" />
-    <!-- 游戏中心：挂载即按缓存/过期策略取游戏库（见 GamesView + gamesApi） -->
-    <games-view v-else @open="onOpenGame" />
+    <apps-view v-else @open="onOpenApp" @search="onSearch" />
 
     <div class="toast-wrap" :focusable="false">
       <div class="toast" v-if="toast" :focusable="false">
@@ -44,19 +42,17 @@ import { ref, onMounted, onUnmounted } from 'vue'
 import NavRail from './NavRail.vue'
 import HomeView from './HomeView.vue'
 import AppsView from './AppsView.vue'
-import GamesView from './GamesView.vue'
-import { readGameToken, type GameItem } from './gamesApi'
 import { loadCatalog, catalogState } from './appCatalog'
 import type { AppItem } from './appTypes'
 
-type ViewKey = 'home' | 'apps' | 'games'
+type ViewKey = 'home' | 'apps'
 
-/** 设置页经路由参数回传要展示的视图（导航轨「首页/应用/游戏」） */
+/** 设置页经路由参数回传要展示的视图（导航轨「首页/应用」） */
 function initialView(): ViewKey {
   try {
     const route = useESRoute() as unknown as { params?: Record<string, unknown> }
     const v = String(route?.params?.view || '')
-    if (v === 'apps' || v === 'games' || v === 'home') return v as ViewKey
+    if (v === 'apps' || v === 'home') return v as ViewKey
   } catch (e) {
     // web/桌面环境拿不到路由参数时回首页
   }
@@ -65,7 +61,7 @@ function initialView(): ViewKey {
 
 export default defineComponent({
   name: 'LauncherPage',
-  components: { NavRail, HomeView, AppsView, GamesView },
+  components: { NavRail, HomeView, AppsView },
   setup() {
     const router = useESRouter()
     const nativeRouter = useESNativeRouter()
@@ -93,7 +89,7 @@ export default defineComponent({
     }
 
     const onNav = (key: string) => {
-      if (key === 'home' || key === 'apps' || key === 'games') {
+      if (key === 'home' || key === 'apps') {
         view.value = key as ViewKey
         return
       }
@@ -116,24 +112,6 @@ export default defineComponent({
         return
       }
       showToast(`「${app.name}」尚未接入`)
-    }
-
-    /**
-     * 游戏磁贴点击：带 token / gameId / source 拉起游戏包。
-     * token 与游戏中心同源（同一 runtime 下 localStorage 共享 gc_token）：有则结算自动上报，
-     * 没有就按游客跑；source 决定游戏内返回去向，'launcher' 表示回到本启动器。
-     */
-    const onOpenGame = async (game: GameItem) => {
-      if (!game.pkg) {
-        showToast(`「${game.name}」暂不可启动`)
-        return
-      }
-      // token 读取是异步的（web-renderer 下 localStorage 为 Promise 版，见 tools/storage）
-      const token = await readGameToken()
-      nativeRouter.push({
-        pkg: game.pkg,
-        args: { params: { token, gameId: game.id, source: 'launcher' } },
-      })
     }
 
     const onSearch = () => showToast('搜索待接入')
@@ -166,7 +144,7 @@ export default defineComponent({
 
     return {
       view, deviceName, clock, date, dlnaReady, toast, catalogState,
-      onNav, onCast, onGuide, onOpenApp, onOpenGame, onSearch,
+      onNav, onCast, onGuide, onOpenApp, onSearch,
     }
   },
 })
