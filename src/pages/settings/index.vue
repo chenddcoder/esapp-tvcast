@@ -176,6 +176,22 @@
           >
             <span class="mini-pill-ghost-text" :focusable="false">使用帮助</span>
           </div>
+          <!--
+            调试服务开关。
+            ⛔ 关 = 真的 close 掉本机 5993，不是"回 403 但端口还占着"。
+            所以这里必须走原生桥（debug_mcp_set），关掉之后也只有这里能再打开。
+          -->
+          <div
+            class="mini-pill mini-pill-ghost"
+            :focusable="true"
+            :enableFocusBorder="true"
+            eventClick
+            eventFocus
+            name="debugToggle"
+            @click="toggleDebug"
+          >
+            <span class="mini-pill-ghost-text" :focusable="false">调试服务 · {{ debugOn ? '开' : '关' }}</span>
+          </div>
         </div>
       </div>
 
@@ -252,7 +268,7 @@ import NavRail from '../launcher/NavRail.vue'
 import { markDlnaReady } from '../../tools/dlna-bridge'
 
 /** 应用版本（与 package.json 的 version 保持一致） */
-const APP_VERSION = 'v1.0.62'
+const APP_VERSION = 'v1.0.68'
 
 interface QuickAction {
   key: 'rebroadcast' | 'diagnose' | 'clear'
@@ -304,6 +320,48 @@ export default defineComponent({
       toast.value = msg
       clearTimeout(toastTimer)
       toastTimer = setTimeout(() => (toast.value = ''), 1500)
+    }
+
+    /*
+     * 调试服务（本机 127.0.0.1:5993 的截图/日志/eval/MCP 口）。
+     *
+     * ⛔ 这个开关**必须走原生桥**，不能走 HTTP：关掉就是真的 close 端口，
+     *    5993 会彻底消失，没有任何 HTTP 入口能再把它打开。
+     *    桥命令在 InvokeRouter：debug_mcp_get / debug_mcp_set。
+     */
+    const debugOn = ref(false)
+
+    /** invoke 的返回值可能是 JSON 字符串，也可能是已解析对象，两种都要认 */
+    const debugFlag = (r: any): boolean => {
+      let v = r
+      if (typeof v === 'string') {
+        try {
+          v = JSON.parse(v)
+        } catch (e) {
+          return false
+        }
+      }
+      return !!(v && v.enabled === true)
+    }
+
+    const loadDebug = async () => {
+      try {
+        const r = await Native.callNativeWithPromise('ProcessBridgeModule', 'debug_mcp_get')
+        debugOn.value = debugFlag(r)
+      } catch (e) {
+        debugOn.value = false
+      }
+    }
+
+    const toggleDebug = async () => {
+      const want = !debugOn.value
+      try {
+        const r = await Native.callNativeWithPromise('ProcessBridgeModule', 'debug_mcp_set', { on: want })
+        debugOn.value = debugFlag(r)
+        showToast(debugOn.value ? '调试服务已开启（本机 5993）' : '调试服务已关闭，端口已释放')
+      } catch (e) {
+        showToast('切换失败：' + ((e && (e as any).message) || e))
+      }
     }
 
     // 从 web-runtime 的 ProcessBridgeModule 读取真实 DLNA 广播设备名（Rust 环境
@@ -404,6 +462,7 @@ export default defineComponent({
 
     onMounted(() => {
       loadDeviceName()
+      loadDebug()
       // 键盘返回键 / Esc 关闭改名对话框；仅对话框打开时生效，
       // 避免干扰正常返回逻辑（es3 生命周期钩子在组件卸载时自动清理）
       onKeyUp((event) => {
@@ -436,6 +495,8 @@ export default defineComponent({
       toast,
       onNav,
       showToast,
+      debugOn,
+      toggleDebug,
       onHelp,
       onQuick,
       cycleRatio,

@@ -3,7 +3,8 @@
  *
  * 数据来源：`GET /api/runtime/catalog`（RuntimeController.list，按 created_at DESC）。
  * 线上发过版的快应用都在里面（天气、游戏中心…），但启动器只展示**与微信小程序首页一致**
- * 的那三个：留言板 / 文件投屏 / NES 模拟器（陈兄 2026-11-21 要求：其他的都不要显示）。
+ * 的那三个：留言板 / 大屏便签 / NES 模拟器（陈兄 2026-11-21 要求：其他的都不要显示；
+ * 2026-12-21 将「文件投屏」换成「大屏便签」，与小程序首页入口保持一致）。
  *
  * ## 本地白名单 + 元数据
  * 接口只给 `packageName / version / appName / icon / description`，没有分类和配色。
@@ -33,7 +34,7 @@ import type { AppCategory, AppItem } from './appTypes'
 
 /** 本地图标：由小程序首页 CSS 绘制的 mb-icon / fc-icon / pad-icon 1:1 复刻导出 */
 import iconMessageboard from '../../assets/app-icons/app-messageboard.png'
-import iconFilecast from '../../assets/app-icons/app-filecast.png'
+import iconLivingroom from '../../assets/app-icons/app-filecast.png'
 import iconNes from '../../assets/app-icons/app-nes.png'
 
 /** 与运行时同一个后端（runtime 站点的 /api 已反代到 vue-ai-server:8081） */
@@ -54,14 +55,16 @@ interface VisibleApp {
  */
 const VISIBLE_APPS: Record<string, VisibleApp> = {
   'es.com.messageboard.tv': { name: '留言板', category: '工具', glyph: '留', c1: '#E75F3C', c2: '#BC3C1B', icon: iconMessageboard },
-  'es.com.filecast.tv': { name: '文件投屏', category: '工具', glyph: '投', c1: '#4A7168', c2: '#2F534C', icon: iconFilecast },
+  // 2026-12-21：文件投屏 → 大屏便签（es.com.livingroom.tv）；2026-12-23 改名「大屏阅读」。
+  // 图标沿用小程序首页那张「绿底 + 左纸右屏」构图（源文件 app-filecast.png）。
+  'es.com.livingroom.tv': { name: '大屏阅读', category: '工具', glyph: '读', c1: '#4A7168', c2: '#2F534C', icon: iconLivingroom },
   // 2026-11-29：NES 已迁到 cn.chenddcoder.nes（新仓发布），旧 es.com.nes.tv 停在 1.0.22 不再更新
   'cn.chenddcoder.nes': { name: 'NES 模拟器', category: '游戏', glyph: 'N', c1: '#D84036', c2: '#A92B23', icon: iconNes },
 }
 
 /**
  * 接口不通时的兜底：白名单本身就能渲染（点击仍需线上包可解析）。
- * 顺序即展示顺序：留言板 / 文件投屏 / NES 模拟器。
+ * 顺序即展示顺序：留言板 / 大屏便签 / NES 模拟器。
  */
 const FALLBACK_APPS: AppItem[] = Object.entries(VISIBLE_APPS).map(([pkg, m]) => ({
   name: m.name,
