@@ -34,7 +34,7 @@ import type { AppCategory, AppItem } from './appTypes'
 
 /** 本地图标：由小程序首页 CSS 绘制的 mb-icon / fc-icon / pad-icon 1:1 复刻导出 */
 import iconMessageboard from '../../assets/app-icons/app-messageboard.png'
-import iconLivingroom from '../../assets/app-icons/app-filecast.png'
+import iconLivingroom from '../../assets/app-icons/app-livingroom.png'
 import iconNes from '../../assets/app-icons/app-nes.png'
 
 /** 与运行时同一个后端（runtime 站点的 /api 已反代到 vue-ai-server:8081） */
@@ -55,8 +55,7 @@ interface VisibleApp {
  */
 const VISIBLE_APPS: Record<string, VisibleApp> = {
   'es.com.messageboard.tv': { name: '留言板', category: '工具', glyph: '留', c1: '#E75F3C', c2: '#BC3C1B', icon: iconMessageboard },
-  // 2026-12-21：文件投屏 → 大屏便签（es.com.livingroom.tv）；2026-12-23 改名「大屏阅读」；2026-12-25 改名「大屏阅读器」。
-  // 图标沿用小程序首页那张「绿底 + 左纸右屏」构图（源文件 app-filecast.png）。
+  // 2026-12-21：文件投屏 → 大屏便签（es.com.livingroom.tv）；2026-12-23 改名「大屏阅读」；2026-12-25 改名「大屏阅读器」并换新图标（app-livingroom.png：电视屏里一页带朱砂书签的阅读页，同时更新小程序首页 .fc-icon）。
   'es.com.livingroom.tv': { name: '大屏阅读器', category: '工具', glyph: '读', c1: '#4A7168', c2: '#2F534C', icon: iconLivingroom },
   // 2026-11-29：NES 已迁到 cn.chenddcoder.nes（新仓发布），旧 es.com.nes.tv 停在 1.0.22 不再更新
   'cn.chenddcoder.nes': { name: 'NES 模拟器', category: '游戏', glyph: 'N', c1: '#D84036', c2: '#A92B23', icon: iconNes },

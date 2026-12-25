@@ -1,7 +1,7 @@
 {
   "name": "cn.chenddcoder.tvcast",
   "appName": "tvcast",
-  "version": "1.0.69",
+  "version": "1.0.70",
   "main": "./src/main.ts",
   "private": true,
   "scripts": {
